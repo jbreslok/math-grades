@@ -42,6 +42,17 @@
           <div class="mini-chart" id="miniChart" aria-label="Grade trend"></div>
         </section>
 
+        <section class="classroom-panel" aria-labelledby="classroomTitle">
+          <div>
+            <h2 id="classroomTitle">Google Classroom</h2>
+            <p id="classroomStatus">Connect your Classroom account to import returned math quizzes and tests.</p>
+          </div>
+          <button class="secondary-button" id="classroomButton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM8 10h8M8 14h5" /></svg>
+            <span>Connect</span>
+          </button>
+        </section>
+
         <section class="form-section" aria-labelledby="formTitle">
           <div class="section-heading">
             <h2 id="formTitle">Add Grade</h2>
@@ -121,6 +132,7 @@
         </div>
       </footer>
     </div>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script src="app.js"></script>
   </body>
 </html>

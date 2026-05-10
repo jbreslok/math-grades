@@ -205,8 +205,60 @@ select {
 }
 
 .form-section,
-.grades-section {
+.grades-section,
+.classroom-panel {
   padding: 0 24px;
+}
+
+.classroom-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  margin: 0 24px;
+  padding-block: 18px;
+  border-top: 1px solid var(--soft-line);
+  border-bottom: 1px solid var(--soft-line);
+}
+
+.classroom-panel h2 {
+  font-size: 24px;
+}
+
+.classroom-panel p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.classroom-panel p.error {
+  color: #b42318;
+}
+
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  border: 1px solid #cdd2da;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--blue);
+  padding: 0 14px;
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.secondary-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.secondary-button svg {
+  width: 24px;
+  height: 24px;
 }
 
 .form-section {
@@ -548,8 +600,13 @@ button:focus-visible {
   }
 
   .form-section,
-  .grades-section {
+  .grades-section,
+  .classroom-panel {
     padding-inline: 14px;
+  }
+
+  .classroom-panel {
+    margin-inline: 14px;
   }
 
   form {
@@ -642,6 +699,14 @@ button:focus-visible {
 
   .stats-bar {
     padding-inline: 8px;
+  }
+
+  .classroom-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .secondary-button {
+    width: 100%;
   }
 }
 
