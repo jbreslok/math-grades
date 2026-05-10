@@ -206,8 +206,75 @@ select {
 
 .form-section,
 .grades-section,
-.classroom-panel {
+.classroom-panel,
+.semester-panel {
   padding: 0 24px;
+}
+
+.semester-panel {
+  display: grid;
+  gap: 16px;
+  margin: 0 24px;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--soft-line);
+}
+
+.semester-panel h2 {
+  font-size: 24px;
+}
+
+.semester-panel p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.compact-field {
+  display: grid;
+  gap: 6px;
+  min-width: 210px;
+}
+
+.compact-field span {
+  color: #15181d;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.compact-field input {
+  min-height: 46px;
+  font-size: 18px;
+  padding-inline: 12px;
+}
+
+.semester-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.semester-cards div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1px solid var(--soft-line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.semester-cards span,
+.semester-cards small {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.semester-cards strong {
+  color: var(--green);
+  font-size: 24px;
+  line-height: 1;
 }
 
 .classroom-panel {
@@ -581,8 +648,8 @@ button:focus-visible {
   }
 
   .panel-row select {
-    top: 18px;
-    right: 18px;
+    position: static;
+    max-width: 150px;
     min-width: 112px;
     min-height: 42px;
     font-size: 18px;
@@ -599,13 +666,28 @@ button:focus-visible {
     bottom: -22px;
   }
 
+  .semester-panel .section-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .semester-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .compact-field {
+    min-width: 0;
+  }
+
   .form-section,
   .grades-section,
-  .classroom-panel {
+  .classroom-panel,
+  .semester-panel {
     padding-inline: 14px;
   }
 
-  .classroom-panel {
+  .classroom-panel,
+  .semester-panel {
     margin-inline: 14px;
   }
 

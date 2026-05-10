@@ -1,4 +1,5 @@
 const storageKey = "math-grades-v1";
+const settingsKey = "math-grades-settings-v1";
 const googleClientId = "15764967042-570ha4q4r1u1pp9f0d52239aspf0erqd.apps.googleusercontent.com";
 const classroomScope = [
   "https://www.googleapis.com/auth/classroom.courses.readonly",
@@ -22,6 +23,7 @@ const icons = {
 
 const state = {
   grades: loadGrades(),
+  settings: loadSettings(),
   editingId: null,
   showingAll: false,
   accessToken: "",
@@ -30,6 +32,7 @@ const state = {
 };
 
 const form = document.querySelector("#gradeForm");
+const averageTitle = document.querySelector("#averageTitle");
 const titleInput = document.querySelector("#titleInput");
 const dateInput = document.querySelector("#dateInput");
 const scoreInput = document.querySelector("#scoreInput");
@@ -47,8 +50,17 @@ const viewAll = document.querySelector("#viewAll");
 const clearAll = document.querySelector("#clearAll");
 const classroomButton = document.querySelector("#classroomButton");
 const classroomStatus = document.querySelector("#classroomStatus");
+const semesterEndInput = document.querySelector("#semesterEndInput");
+const semesterStatus = document.querySelector("#semesterStatus");
+const semesterOneValue = document.querySelector("#semesterOneValue");
+const semesterTwoValue = document.querySelector("#semesterTwoValue");
+const courseAverageValue = document.querySelector("#courseAverageValue");
+const semesterOneCount = document.querySelector("#semesterOneCount");
+const semesterTwoCount = document.querySelector("#semesterTwoCount");
+const courseAverageNote = document.querySelector("#courseAverageNote");
 
 dateInput.valueAsDate = new Date();
+semesterEndInput.value = state.settings.semesterEnd;
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -87,6 +99,11 @@ form.addEventListener("submit", (event) => {
 });
 
 rangeFilter.addEventListener("change", render);
+semesterEndInput.addEventListener("change", () => {
+  state.settings.semesterEnd = semesterEndInput.value;
+  saveSettings();
+  render();
+});
 document.querySelector("#focusAdd").addEventListener("click", () => titleInput.focus());
 
 viewAll.addEventListener("click", () => {
@@ -167,6 +184,22 @@ function loadGrades() {
 
 function saveGrades() {
   localStorage.setItem(storageKey, JSON.stringify(state.grades));
+}
+
+function loadSettings() {
+  const raw = localStorage.getItem(settingsKey);
+  if (!raw) return { semesterEnd: "" };
+
+  try {
+    const parsed = JSON.parse(raw);
+    return { semesterEnd: parsed.semesterEnd || "" };
+  } catch {
+    return { semesterEnd: "" };
+  }
+}
+
+function saveSettings() {
+  localStorage.setItem(settingsKey, JSON.stringify(state.settings));
 }
 
 async function importClassroomGrades() {
@@ -292,9 +325,7 @@ function readClassroomError(error) {
 }
 
 function getFilteredGrades() {
-  const filter = rangeFilter.value;
-  if (filter === "all") return state.grades;
-  return state.grades.filter((grade) => grade.type.toLowerCase() === filter);
+  return getViewData().grades;
 }
 
 function percent(grade) {
@@ -308,10 +339,24 @@ function average(grades) {
   return possible > 0 ? (earned / possible) * 100 : 0;
 }
 
+function maybeAverage(grades) {
+  return grades.length ? average(grades) : null;
+}
+
+function averageValues(values) {
+  const valid = values.filter((value) => Number.isFinite(value));
+  if (!valid.length) return null;
+  return valid.reduce((sum, value) => sum + value, 0) / valid.length;
+}
+
 function formatPercent(value) {
   if (!Number.isFinite(value)) return "0%";
   const rounded = Math.round(value * 10) / 10;
   return `${Number.isInteger(rounded) ? rounded.toFixed(0) : rounded.toFixed(1)}%`;
+}
+
+function formatMaybePercent(value) {
+  return Number.isFinite(value) ? formatPercent(value) : "--";
 }
 
 function formatDate(value) {
@@ -320,22 +365,124 @@ function formatDate(value) {
 }
 
 function render() {
-  const filtered = getFilteredGrades();
-  const allAverage = average(filtered);
+  const view = getViewData();
+  const filtered = view.grades;
   const sorted = [...filtered].sort((a, b) => new Date(b.date) - new Date(a.date));
   const visible = state.showingAll ? sorted : sorted.slice(0, 5);
   const percents = filtered.map(percent);
 
-  averageValue.textContent = formatPercent(allAverage);
-  averageCount.textContent = `${filtered.length}/${state.grades.length} Grades`;
+  averageTitle.textContent = view.title;
+  averageValue.textContent = formatMaybePercent(view.average);
+  averageCount.textContent = view.countLabel;
   highestValue.textContent = percents.length ? formatPercent(Math.max(...percents)) : "0%";
   lowestValue.textContent = percents.length ? formatPercent(Math.min(...percents)) : "0%";
-  footerAverage.textContent = formatPercent(allAverage);
+  footerAverage.textContent = formatMaybePercent(view.average);
   viewAll.hidden = sorted.length <= 5;
   viewAll.textContent = state.showingAll ? "Show Recent Grades" : "View All Grades";
 
+  renderSemesterSummary();
   renderChart(sorted);
   renderList(visible);
+}
+
+function getSemesterSplit() {
+  const end = state.settings.semesterEnd;
+  if (!end) {
+    return {
+      semesterOne: [],
+      semesterTwo: [],
+      semesterOneAverage: null,
+      semesterTwoAverage: null,
+      courseAverage: null
+    };
+  }
+
+  const semesterOne = state.grades.filter((grade) => grade.date <= end);
+  const semesterTwo = state.grades.filter((grade) => grade.date > end);
+  const semesterOneAverage = maybeAverage(semesterOne);
+  const semesterTwoAverage = maybeAverage(semesterTwo);
+
+  return {
+    semesterOne,
+    semesterTwo,
+    semesterOneAverage,
+    semesterTwoAverage,
+    courseAverage: averageValues([semesterOneAverage, semesterTwoAverage])
+  };
+}
+
+function getViewData() {
+  const filter = rangeFilter.value;
+  const split = getSemesterSplit();
+
+  if (filter === "course") {
+    const hasSplit = Boolean(state.settings.semesterEnd);
+    return {
+      title: "Course Average",
+      grades: state.grades,
+      average: hasSplit ? split.courseAverage : maybeAverage(state.grades),
+      countLabel: hasSplit
+        ? `${split.semesterOne.length} S1 / ${split.semesterTwo.length} S2 Grades`
+        : `${state.grades.length}/${state.grades.length} Grades`
+    };
+  }
+
+  if (filter === "semester1") {
+    return {
+      title: "Semester 1",
+      grades: split.semesterOne,
+      average: split.semesterOneAverage,
+      countLabel: state.settings.semesterEnd ? `${split.semesterOne.length} First Semester Grades` : "Set semester end date"
+    };
+  }
+
+  if (filter === "semester2") {
+    return {
+      title: "Semester 2",
+      grades: split.semesterTwo,
+      average: split.semesterTwoAverage,
+      countLabel: state.settings.semesterEnd ? `${split.semesterTwo.length} Second Semester Grades` : "Set semester end date"
+    };
+  }
+
+  if (filter === "all") {
+    return {
+      title: "All Grades",
+      grades: state.grades,
+      average: maybeAverage(state.grades),
+      countLabel: `${state.grades.length}/${state.grades.length} Grades`
+    };
+  }
+
+  const typeGrades = state.grades.filter((grade) => grade.type.toLowerCase() === filter);
+  return {
+    title: filter === "quiz" ? "Quiz Average" : "Test Average",
+    grades: typeGrades,
+    average: maybeAverage(typeGrades),
+    countLabel: `${typeGrades.length}/${state.grades.length} Grades`
+  };
+}
+
+function renderSemesterSummary() {
+  const split = getSemesterSplit();
+
+  semesterOneValue.textContent = formatMaybePercent(split.semesterOneAverage);
+  semesterTwoValue.textContent = formatMaybePercent(split.semesterTwoAverage);
+  courseAverageValue.textContent = formatMaybePercent(split.courseAverage);
+  semesterOneCount.textContent = `${split.semesterOne.length} grade${split.semesterOne.length === 1 ? "" : "s"}`;
+  semesterTwoCount.textContent = `${split.semesterTwo.length} grade${split.semesterTwo.length === 1 ? "" : "s"}`;
+
+  if (!state.settings.semesterEnd) {
+    semesterStatus.textContent = "Set the last day of first semester to split your averages.";
+    courseAverageNote.textContent = "set split date first";
+    return;
+  }
+
+  const endDate = formatDate(state.settings.semesterEnd);
+  semesterStatus.textContent = `Semester 1 includes grades on or before ${endDate}. Semester 2 starts after that.`;
+  courseAverageNote.textContent = split.semesterOne.length && split.semesterTwo.length
+    ? "average of S1% and S2%"
+    : "needs grades in both semesters";
 }
 
 function renderChart(grades) {

@@ -1,4 +1,4 @@
-const cacheName = "math-grades-v3";
+const cacheName = "math-grades-v4";
 const appShell = [
   "./",
   "./index.html",

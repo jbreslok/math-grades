@@ -31,7 +31,10 @@
             <div class="panel-row">
               <h2 id="averageTitle">Current Average</h2>
               <select id="rangeFilter" aria-label="Grade range">
-                <option value="all">All Time</option>
+                <option value="course">Course Avg</option>
+                <option value="semester1">Semester 1</option>
+                <option value="semester2">Semester 2</option>
+                <option value="all">All Grades</option>
                 <option value="quiz">Quizzes</option>
                 <option value="test">Tests</option>
               </select>
@@ -40,6 +43,36 @@
             <p class="average-count" id="averageCount">0/0 Grades</p>
           </div>
           <div class="mini-chart" id="miniChart" aria-label="Grade trend"></div>
+        </section>
+
+        <section class="semester-panel" aria-labelledby="semesterTitle">
+          <div class="section-heading">
+            <div>
+              <h2 id="semesterTitle">Semester Split</h2>
+              <p id="semesterStatus">Set the last day of first semester to split your averages.</p>
+            </div>
+            <label class="compact-field">
+              <span>Semester 1 Ends</span>
+              <input id="semesterEndInput" type="date" />
+            </label>
+          </div>
+          <div class="semester-cards" aria-label="Semester averages">
+            <div>
+              <span>Semester 1</span>
+              <strong id="semesterOneValue">--</strong>
+              <small id="semesterOneCount">0 grades</small>
+            </div>
+            <div>
+              <span>Semester 2</span>
+              <strong id="semesterTwoValue">--</strong>
+              <small id="semesterTwoCount">0 grades</small>
+            </div>
+            <div>
+              <span>Course Avg</span>
+              <strong id="courseAverageValue">--</strong>
+              <small id="courseAverageNote">average of semester %s</small>
+            </div>
+          </div>
         </section>
 
         <section class="classroom-panel" aria-labelledby="classroomTitle">

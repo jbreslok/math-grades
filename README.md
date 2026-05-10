@@ -2,6 +2,8 @@
 
 A small installable grade tracker for math quizzes and tests. Grades are stored locally in the browser with `localStorage`, so updates stay on the device.
 
+The tracker can also save a first-semester end date. Once that date is set, it shows Semester 1 average, Semester 2 average, and a course average calculated from the semester percentages.
+
 ## Use It
 
 Open `index.html` for a quick desktop preview.
