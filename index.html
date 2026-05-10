@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Math Grades" />
+    <title>Math Grades</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon.svg" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar" aria-label="App header">
+        <button class="icon-button" type="button" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+        <h1>Math Grades</h1>
+        <button class="icon-button" type="button" id="focusAdd" aria-label="Add grade">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
+      </header>
+
+      <main>
+        <section class="average-panel" aria-labelledby="averageTitle">
+          <div class="average-copy">
+            <div class="panel-row">
+              <h2 id="averageTitle">Current Average</h2>
+              <select id="rangeFilter" aria-label="Grade range">
+                <option value="all">All Time</option>
+                <option value="quiz">Quizzes</option>
+                <option value="test">Tests</option>
+              </select>
+            </div>
+            <p class="average-value" id="averageValue">0%</p>
+            <p class="average-count" id="averageCount">0/0 Grades</p>
+          </div>
+          <div class="mini-chart" id="miniChart" aria-label="Grade trend"></div>
+        </section>
+
+        <section class="form-section" aria-labelledby="formTitle">
+          <div class="section-heading">
+            <h2 id="formTitle">Add Grade</h2>
+            <button class="text-action" type="submit" form="gradeForm" id="saveAction" aria-label="Save grade">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h12l2 2v12H5zM8 5v6h8V5M8 19v-5h8v5" /></svg>
+              Save
+            </button>
+          </div>
+
+          <form id="gradeForm" autocomplete="off">
+            <label class="field full">
+              <span>Title</span>
+              <input id="titleInput" type="text" placeholder="e.g. Algebra Quiz" required />
+            </label>
+
+            <fieldset class="field">
+              <legend>Type</legend>
+              <div class="segmented" role="radiogroup" aria-label="Grade type">
+                <label>
+                  <input type="radio" name="type" value="Quiz" checked />
+                  <span>Quiz</span>
+                </label>
+                <label>
+                  <input type="radio" name="type" value="Test" />
+                  <span>Test</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <label class="field">
+              <span>Date</span>
+              <input id="dateInput" type="date" required />
+            </label>
+
+            <label class="field">
+              <span>Score</span>
+              <input id="scoreInput" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 45" required />
+            </label>
+
+            <label class="field">
+              <span>/ Max Points</span>
+              <input id="maxInput" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="e.g. 50" required />
+            </label>
+
+            <button class="primary-button full" type="submit">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              <span id="submitLabel">Add Grade</span>
+            </button>
+          </form>
+        </section>
+
+        <section class="grades-section" aria-labelledby="gradesTitle">
+          <div class="section-heading">
+            <h2 id="gradesTitle">Recent Grades</h2>
+            <button class="link-button" id="clearAll" type="button">Clear</button>
+          </div>
+          <div class="grade-list" id="gradeList"></div>
+          <button class="view-all" id="viewAll" type="button">View All Grades</button>
+        </section>
+      </main>
+
+      <footer class="stats-bar" aria-label="Grade stats">
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 6h3v2a4 4 0 0 1-4 4M7 6H4v2a4 4 0 0 0 4 4" /></svg>
+          <span>Highest</span>
+          <strong id="highestValue">0%</strong>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 16v-4M12 16V8M16 16v-7M20 16V6" /></svg>
+          <span>Lowest</span>
+          <strong id="lowestValue">0%</strong>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6M9 12h2M13 12h2M9 16h2M13 16h2" /></svg>
+          <span>Average</span>
+          <strong id="footerAverage">0%</strong>
+        </div>
+      </footer>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>

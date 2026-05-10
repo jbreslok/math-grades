@@ -1,0 +1,18 @@
+{
+  "name": "Math Grades",
+  "short_name": "Grades",
+  "description": "Track math quiz and test grades and see your current average.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
